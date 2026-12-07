@@ -133,7 +133,7 @@ private:
                 }
             }
         }
-        if (maleCount == 0 || femaleCount || 0) {
+        if (maleCount == 0 || femaleCount == 0) {
             return false;
         }
         else {
@@ -165,7 +165,29 @@ private:
 
         return true;
     }
-    //processing animal births
+    //create new animal births
+    void createNewborn(string species) {
+        string gender;
+        int randomNumber = rand() % 2 + 1;
+
+        if (randomNumber == 1) {
+            gender = "male";
+        }
+        else {
+            gender = "female";
+        }
+
+        if (species == "cat" || species == "dog") {
+            animals.push_back(make_unique<Mammal>(species, gender, 0));
+        }
+        else if (species == "eagle" || species == "parakeet") {
+            animals.push_back(make_unique<Bird>(species, gender, 0));
+        }
+        else if (species == "shark" || species == "goldfish") {
+            animals.push_back(make_unique<Fish>(species, gender, 0));
+        }
+    }
+    //processing animal births & random reproduction
     void processAnimalBirths() {
         vector<string> eligibleMothers;
 
@@ -173,6 +195,13 @@ private:
             if (animal->canReproduce()) {
                 eligibleMothers.push_back(animal->getSpecies());
             }
+        }
+        //randomly select mothers when space is available
+        while (eligibleMothers.size() > 0 && static_cast<int>(animals.size()) < maxPopulation) {
+            int randomNumber = rand() % static_cast<int>(eligibleMothers.size());
+            createNewborn(eligibleMothers[randomNumber]) ;
+            eligibleMothers.erase(eligibleMothers.begin() + randomNumber);
+
         }
     }
 public:
@@ -221,7 +250,7 @@ public:
         cout << "______________________";
 
     }
-    //advance 1 month AND age the animals AND process deaths
+    //advance 1 month, age the animals, process deaths, process births
     bool advanceMonth() {
         month++;
 
@@ -231,7 +260,14 @@ public:
         if (processAnimalDeaths() == false) {
             return false;
         }
+
+        processAnimalBirths();
+
         return true;
+    }
+    //get current motnh
+    int getMonth() const {
+        return month;
     }
     //selecting the game difficulty level
     bool selectDifficultyLevel() {
@@ -279,11 +315,17 @@ int main()
     }
     ark.displayInventory();
 
-    //advance 1 motnh
-    if (ark.advanceMonth() == false) {
-        return 0;
+    //36 month victory condition
+    while (ark.getMonth() < 36) {
+        cout << "\n" << endl;
+     
+        if (ark.advanceMonth() == false) {
+            return 0;
+        }
+
+        ark.displayInventory();
     }
-    ark.displayInventory();
+    cout << "Congratulations! You have survived 36 months on Noahs Ark and WON!" << endl;
 
     return 0;
 }
