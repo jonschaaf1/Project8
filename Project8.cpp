@@ -1,6 +1,10 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
+#include <memory>
+#include <ctime>    //I need time
+#include <cstdlib>  //I need srand 'setup number generator & rand 'get a random number'
 using namespace std;
 
 //animal base class
@@ -23,7 +27,7 @@ public:
         gender = newGender;
         age = newAge;
     }
-    //get private values
+    //get private values of animals
     string getSpecies() const {
         return species;
     }
@@ -33,13 +37,13 @@ public:
     int getAge() const {
         return age;
     }
-    //aging function
+    //animal aging function
     void ageOneMonth() {
         age++;
     }
     //reproduction cycle from derived class
     virtual int getReproductionCycle() const = 0;
-    //determine if an animal can reproduce
+    //determines if an animal can reproduce
     bool canReproduce() const {
         if (gender == "female" && age > 0 && age % getReproductionCycle() == 0) {
             return true;
@@ -52,6 +56,7 @@ public:
     virtual ~Animal() {
     }
 };
+//derived mammal class
 class Mammal : public Animal {
 public:
     Mammal(string newSpecies, string newGender, int newAge)
@@ -62,6 +67,7 @@ public:
         return 12;
     }
 };
+//derived bird class
 class Bird : public Animal {
 public:
     Bird(string newSpecies, string newGender, int newAge)
@@ -72,6 +78,7 @@ public:
         return 9;
     }
 };
+//derived fish class
 class Fish : public Animal {
 public:
     Fish(string newSpecies, string newGender, int newAge)
@@ -82,16 +89,177 @@ public:
         return 6;
     }
 };
+//manages the entire animal population
+class Ark {
+private:
+    vector<unique_ptr<Animal>> animals;
+    int month;
+    int difficultyLevel;
+    static const int maxPopulation = 50;
+
+    //animal death rate chance based on difficulty level
+    int getDeathChance() const {
+        int deathRates[4] = { 1, 3, 5, 10 };
+
+        if (difficultyLevel >= 1 && difficultyLevel <= 4) {
+            return deathRates[difficultyLevel - 1];
+        }
+        return 0;
+    }
+    //randomly determine if an animal dies
+    bool animalDies() const {
+        int randomNumber = rand() % 1000 + 1;
+
+        if (randomNumber <= getDeathChance()) {
+            return true;
+        }
+        else {
+            return false;
+        }
+         
+    }
+    //checks to see if a species can reproduce
+    bool canSpeciesSurvive(string species) const {
+        int maleCount = 0;
+        int femaleCount = 0;
+
+        for (const auto& animal : animals) {
+            if (animal->getSpecies() == species) {
+                if (animal->getGender() == "male") {
+                    maleCount++;
+                }
+                else if (animal->getGender() == "female") {
+                    femaleCount++;
+                }
+            }
+        }
+        if (maleCount == 0 || femaleCount || 0) {
+            return false;
+        }
+        else {
+            return true;
+        }
+    }
+    //check species survival AND process animal deaths
+    bool processAnimalDeaths() {
+        int i = 0;
+        while (i < static_cast<int>(animals.size())) {
+            if (animalDies()) {
+                string species = animals[i]->getSpecies();
+
+                cout << "A " << animals[i]->getGender() << " " << species << " has died." << endl;
+
+                animals.erase(animals.begin() + i);
+
+                if (!canSpeciesSurvive(species)) {
+                    cout << "Game Over!" << endl;
+                    cout << species << " can no longer reproduce." << endl;
+
+                    return false;
+                }
+            }
+            else {
+                i++;
+            }
+        }
+
+        return true
+    }
+public:
+    //ark intialization
+    Ark() {
+        month = 0;
+        difficultyLevel = 0;
+        animals.reserve(maxPopulation);
+
+        //starting mammals
+        animals.push_back(make_unique<Mammal>("cat", "male", 0));
+        animals.push_back(make_unique<Mammal>("cat", "female", 0));
+        animals.push_back(make_unique<Mammal>("dog", "male", 0));
+        animals.push_back(make_unique<Mammal>("dog", "female", 0));
+
+        //starting birds
+        animals.push_back(make_unique<Bird>("parakeet", "male", 0));
+        animals.push_back(make_unique<Bird>("parakeet", "female", 0));
+        animals.push_back(make_unique<Bird>("eagle", "male", 0));
+        animals.push_back(make_unique<Bird>("eagle", "female", 0));
+
+        //starting fish
+        animals.push_back(make_unique<Fish>("shark", "male", 0));
+        animals.push_back(make_unique<Fish>("shark", "female", 0));
+        animals.push_back(make_unique<Fish>("goldfish", "male", 0));
+        animals.push_back(make_unique<Fish>("goldfish", "female", 0));
+    }
+    //display animal inventory
+    void displayInventory() const {
+        int animalNumber = 1;
+
+        cout << "___ANIMAL INVENTORY___" << endl;
+        cout << "Current Month: " << month << endl;
+        cout << "Population: " << animals.size() << endl;
+
+        for (const auto& animal : animals) {
+            cout << "Animal number " << animalNumber << ": ";
+            cout << "I am a " << animal->getGender();
+            cout << " " << animal->getSpecies();
+            cout << ", " << animal->getAge();
+            cout << " months old." << endl;
+
+            animalNumber++;
+        }
+
+        cout << "______________________";
+
+    }
+    //advance 1 month AND age the animals
+    void advanceMonth() {
+        month++;
+
+        for (auto& Animal : animals) {
+            Animal->ageOneMonth();
+        }
+    }
+    //selecting the game difficulty level
+    bool selectDifficultyLevel() {
+        string choice;
+        cout << "_______________________" << endl;
+        cout << "Seclect your difficulty level: " << endl;
+        cout << "1. Easy (0.1% Animal Death Rate)" << endl;
+        cout << "2. Normal (0.3% Animal Death Rate)" << endl;
+        cout << "3. Hard (0.5% Animal Death Rate)" << endl;
+        cout << "4. Insufferable (1.0 % Animal Death Rate)" << endl;
+        cout << "_______________________" << endl;
+
+        while (true) {
+            cout << "Enter your selection." << endl;
+            cout << "Type 1, 2, 3, or 4." << endl;
+            cout << "Selection: ";
+
+            if (!getline(cin, choice)) {
+                return false;
+            }
+            string validChoices[4] = { "1", "2", "3", "4" };
+
+            for (int i = 0; i < 4; i++) {
+                if (choice == validChoices[i]) {
+                    difficultyLevel = i + 1;
+                    return true;
+                }
+            }
+            cout << "Invalid Selection. Please try again." << endl;
+        }
+    }
+};
+
+
 int main()
 {
-    Mammal cat("cat", "female", 12);
-    Bird eagle("eagle", "female", 9);
-    Fish shark("shark", "male", 6);
+    //generate random number
+    srand(static_cast<unsigned int>(time(0))); 
 
-    cout << "Cat can reproduce: " << cat.canReproduce() << endl;
-    cout << "Eagle can reproduce: " << eagle.canReproduce() << endl;
-    cout << "Shark can reproduce: " << shark.canReproduce() << endl;
+    Ark ark;
 
+    ark.displayInventory();
     return 0;
 }
 
