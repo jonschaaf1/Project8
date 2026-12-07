@@ -89,6 +89,7 @@ public:
         return 6;
     }
 };
+
 //manages the entire animal population
 class Ark {
 private:
@@ -269,7 +270,7 @@ public:
     int getMonth() const {
         return month;
     }
-    //selecting the game difficulty level
+    //selecting the game difficulty level menu
     bool selectDifficultyLevel() {
         string choice;
         cout << "_______________________" << endl;
@@ -301,6 +302,35 @@ public:
     }
 };
 
+//in game menu
+int getPlayerChoice(int month) {
+    string choice;
+    string validChoices[3] = { "1","2","3" };
+
+    while (true) {
+        cout << "\n" << endl;
+        cout << "_______________________" << endl;
+        cout << "Current Motnh: " << month << " out of 36." << endl;
+        cout << "Please make a seclection." << endl;
+        cout << "1. Let another month pass." << endl;
+        cout << "2. Check Inventory." << endl;
+        cout << "3. Quit." << endl;
+        cout << "_______________________" << endl;
+        cout << "Selection: ";
+
+        if (!getline(cin, choice)) {
+            return 3;
+        }
+
+        for (int i = 0; i < 3; i++) {
+            if (choice == validChoices[i]) {
+                return i + 1;
+            }
+        }
+        cout << "Invalid selection. Please try again." << endl;
+
+     }
+}
 
 int main()
 {
@@ -315,15 +345,22 @@ int main()
     }
     ark.displayInventory();
 
-    //36 month victory condition
+    //player controlled game loop menu
     while (ark.getMonth() < 36) {
-        cout << "\n" << endl;
-     
-        if (ark.advanceMonth() == false) {
+        int playerChoice = getPlayerChoice(ark.getMonth());
+
+        if (playerChoice == 1) {
+            if (ark.advanceMonth() == false) {
+                return 0;
+            }
+        }
+        else if (playerChoice == 2) {
+            ark.displayInventory();
+        }
+        else if (playerChoice == 3) {
+            cout << "Thank you for playing!\n" << endl;
             return 0;
         }
-
-        ark.displayInventory();
     }
     cout << "Congratulations! You have survived 36 months on Noahs Ark and WON!" << endl;
 
