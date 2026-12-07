@@ -165,6 +165,16 @@ private:
 
         return true;
     }
+    //processing animal births
+    void processAnimalBirths() {
+        vector<string> eligibleMothers;
+
+        for (const auto& animal : animals) {
+            if (animal->canReproduce()) {
+                eligibleMothers.push_back(animal->getSpecies());
+            }
+        }
+    }
 public:
     //ark intialization
     Ark() {
@@ -263,7 +273,18 @@ int main()
 
     Ark ark;
 
+    //select game difficulty
+    if (ark.selectDifficultyLevel() == false) {
+        return 0;
+    }
     ark.displayInventory();
+
+    //advance 1 motnh
+    if (ark.advanceMonth() == false) {
+        return 0;
+    }
+    ark.displayInventory();
+
     return 0;
 }
 
