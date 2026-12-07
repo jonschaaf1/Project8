@@ -163,7 +163,7 @@ private:
             }
         }
 
-        return true
+        return true;
     }
 public:
     //ark intialization
@@ -211,13 +211,17 @@ public:
         cout << "______________________";
 
     }
-    //advance 1 month AND age the animals
-    void advanceMonth() {
+    //advance 1 month AND age the animals AND process deaths
+    bool advanceMonth() {
         month++;
 
-        for (auto& Animal : animals) {
-            Animal->ageOneMonth();
+        for (auto& animal : animals) {
+            animal->ageOneMonth();
         }
+        if (processAnimalDeaths() == false) {
+            return false;
+        }
+        return true;
     }
     //selecting the game difficulty level
     bool selectDifficultyLevel() {
